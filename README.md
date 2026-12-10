@@ -2,14 +2,7 @@
 
 Does the Jan 31, 2022 promotion blast affect whether a customer's first order ships within 90 days?
 
-## Data (not included)
-
-The Fingerhut event log is **not in this repository**. Put these two files in the repo folder:
-
-- `export.csv` (~65M rows)
-- `event-definitions.csv`
-
-Generated files (`events.parquet`, `accounts.parquet`, `dml_*.csv`, `dml_propensity.parquet`) are also excluded by `.gitignore`.
+**Data:** not included. Download `export.csv` and `event-definitions.csv` from the course's Option A link and put them in the same folder as the code.
 
 ## Files
 
