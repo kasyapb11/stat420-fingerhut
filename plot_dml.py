@@ -42,8 +42,6 @@ LABELS = {
     "ever_cart = 1": "Added to cart",
     "active_jan = 0": "Inactive in Jan 2022",
     "active_jan = 1": "Active in Jan 2022",
-    "multi_account = 0": "Single account",
-    "multi_account = 1": "Multiple accounts",
 }
 SAMPLE_NAME = {"full": "Full sample",
                "trimmed": "Trimmed sample (0.05 ≤ propensity ≤ 0.95)"}
@@ -91,9 +89,6 @@ ax.set_axisbelow(True)
 ax.set_xlabel("Effect on 90-day ship rate (percentage points)")
 ax.legend(loc="upper center", bbox_to_anchor=(0.45, -0.13), ncol=2,
           frameon=False, fontsize=9)
-title(ax, "The Jan 31 blast did not increase purchases",
-      f"Cross-fitted AIPW (DML), median of {n_runs} runs, 95% CI. "
-      "Subgroup CIs not adjusted for multiple comparisons.")
 fig.savefig(OUT / "dml_forest.png")
 plt.close(fig)
 
@@ -119,9 +114,6 @@ ax.spines["left"].set_visible(False)
 ax.grid(axis="x", color=GRID, lw=1)
 ax.set_axisbelow(True)
 ax.set_xlabel("Overall effect on 90-day ship rate (percentage points)")
-title(ax, "Estimates are stable across fold splits",
-      f"Dots: overall ATE from each of {n_runs} DML runs. "
-      "Black tick: median. Faded bar: median-aggregated 95% CI.")
 fig.savefig(OUT / "dml_runs.png")
 plt.close(fig)
 
@@ -148,11 +140,6 @@ for ax, (x, name, color) in zip(axes, panels):
 axes[1].set_xlabel("Estimated propensity of receiving the blast")
 axes[1].set_xticks([0, 0.05, 0.2, 0.4, 0.6, 0.8, 0.95, 1],
                    ["0", "0.05", "0.2", "0.4", "0.6", "0.8", "0.95", "1"])
-fig.text(0.125, 1.0, "Most recipients had a near-certain chance of being selected",
-         fontsize=13, fontweight="semibold", color=INK, va="bottom")
-fig.text(0.125, 0.975, "Cross-fitted propensity scores (mean over DML runs). "
-         "Accounts outside the shaded 0.05–0.95 band are dropped in the trimmed analysis.",
-         fontsize=9.5, color=INK2, va="bottom")
 fig.savefig(OUT / "dml_propensity.png")
 plt.close(fig)
 

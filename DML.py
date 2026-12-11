@@ -72,8 +72,12 @@ acc = con.execute(f"""
       MIN(CASE WHEN event_name = 'order_shipped' AND event_timestamp >= '{BLAST}'
                THEN event_timestamp END) AS shipped_ts
     FROM base GROUP BY account_id),
-  c AS (SELECT customer_id, COUNT(*) AS n_accounts_customer FROM a GROUP BY customer_id)
-  SELECT a.*, c.n_accounts_customer,
+  -- accounts per customer, counting only accounts that existed before the blast
+  -- (accounts opened later are post-treatment and must not define the sample)
+  c AS (SELECT customer_id,
+               COUNT(*) FILTER (WHERE first_ts < '{BLAST}') AS n_accounts_pre
+        FROM a GROUP BY customer_id)
+  SELECT a.*,
     date_diff('day', a.first_ts, TIMESTAMP '{BLAST}') AS days_since_start,
     date_diff('day', a.last_cust_before, TIMESTAMP '{BLAST}') AS days_inactive_before,
     -- outcome: shipped within OUTCOME_DAYS of the blast (never shipped -> 0)
@@ -82,6 +86,7 @@ acc = con.execute(f"""
   WHERE a.max_milestone = 1                -- approved, no order yet
     AND a.first_ts >= '{CUTOFF}'           -- eligible for the blast (positivity)
     AND a.first_ts < '{BLAST}'
+    AND c.n_accounts_pre = 1               -- one account per customer (no interference)
   ORDER BY account_id                      -- fixed row order -> reproducible folds
 """).df()
 con.close()
@@ -100,7 +105,6 @@ Z = [
     "n_catalogs_before",      # catalogs received before the blast
     "ever_cart",              # ever added to cart / began checkout
     "phone_approved",         # approved by phone (vs web)
-    "n_accounts_customer",    # accounts held by the same customer
 ]
 dat = acc[[X, Y, *Z]].astype(float).reset_index(drop=True)
 
@@ -171,7 +175,6 @@ def cf_aipw(d, X, Y, Z, K=5, seed=SEED):
 groups = {
     "ever_cart": dat["ever_cart"].astype(int),
     "active_jan": (dat["n_cust_events_last30"] > 0).astype(int),
-    "multi_account": (dat["n_accounts_customer"] > 1).astype(int),
 }
 masks = {"all": pd.Series(True, index=dat.index)}
 for name, g in groups.items():
